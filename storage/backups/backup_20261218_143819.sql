@@ -1,0 +1,578 @@
+-- STREET COFFEE POS BACKUP
+-- Date: 2026-12-18 14:38:19
+
+SET FOREIGN_KEY_CHECKS=0;
+
+DROP TABLE IF EXISTS `audit_logs`;
+CREATE TABLE `audit_logs` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `user_id` int DEFAULT NULL,
+  `action` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `entity_type` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `entity_id` int DEFAULT NULL,
+  `old_values` json DEFAULT NULL,
+  `new_values` json DEFAULT NULL,
+  `details` text COLLATE utf8mb4_unicode_ci,
+  `ip_address` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `user_agent` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_al_action` (`action`),
+  KEY `idx_al_entity` (`entity_type`,`entity_id`),
+  KEY `idx_al_created` (`created_at`),
+  KEY `fk_al_user` (`user_id`),
+  CONSTRAINT `fk_al_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `cash_shifts`;
+CREATE TABLE `cash_shifts` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `user_id` int NOT NULL,
+  `shift_date` date NOT NULL,
+  `start_time` datetime NOT NULL,
+  `end_time` datetime DEFAULT NULL,
+  `opening_cash` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `cash_sales` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `qris_sales` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `cash_in` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `cash_out` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `expected_cash` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `actual_cash` decimal(12,2) DEFAULT NULL,
+  `difference` decimal(12,2) DEFAULT NULL,
+  `status` enum('open','closed') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'open',
+  `notes` text COLLATE utf8mb4_unicode_ci,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_shifts_user` (`user_id`),
+  KEY `idx_shifts_date` (`shift_date`),
+  KEY `idx_shifts_status` (`status`),
+  CONSTRAINT `fk_shifts_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `cash_shifts` (`id`, `user_id`, `shift_date`, `start_time`, `end_time`, `opening_cash`, `cash_sales`, `qris_sales`, `cash_in`, `cash_out`, `expected_cash`, `actual_cash`, `difference`, `status`, `notes`, `created_at`, `updated_at`) VALUES ('1', '1', '2026-12-18', '2026-12-18 20:38:18', '2026-12-18 20:38:18', '200000.00', '95000.00', '10000.00', '0.00', '0.00', '295000.00', '300000.00', '5000.00', 'closed', 'Shift Test | Penutupan: Shift malam pas', '2026-12-18 20:38:18', '2026-12-18 20:38:18');
+
+DROP TABLE IF EXISTS `categories`;
+CREATE TABLE `categories` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `slug` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `description` text COLLATE utf8mb4_unicode_ci,
+  `is_active` tinyint(1) NOT NULL DEFAULT '1',
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `slug` (`slug`),
+  KEY `idx_cat_active` (`is_active`)
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `categories` (`id`, `name`, `slug`, `description`, `is_active`, `created_at`, `updated_at`) VALUES ('1', 'Espresso Based', 'espresso-based', 'Kopi murni berbasis espresso ekstraksi mesin', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `categories` (`id`, `name`, `slug`, `description`, `is_active`, `created_at`, `updated_at`) VALUES ('2', 'Coffee Milk', 'coffee-milk', 'Kreasi kopi susu khas Street Coffee dengan gula aren', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `categories` (`id`, `name`, `slug`, `description`, `is_active`, `created_at`, `updated_at`) VALUES ('3', 'Manual Brew', 'manual-brew', 'Seduhan manual filter V60, Aeropress, Japanese Ice', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `categories` (`id`, `name`, `slug`, `description`, `is_active`, `created_at`, `updated_at`) VALUES ('4', 'Non Coffee', 'non-coffee', 'Minuman segar berbasis susu, matcha, dan cokelat murni', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `categories` (`id`, `name`, `slug`, `description`, `is_active`, `created_at`, `updated_at`) VALUES ('5', 'Tea', 'tea', 'Artisan tea dan ice flavored tea', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `categories` (`id`, `name`, `slug`, `description`, `is_active`, `created_at`, `updated_at`) VALUES ('6', 'Add-ons', 'add-ons', 'Ekstra shot espresso, sirup, topping', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `categories` (`id`, `name`, `slug`, `description`, `is_active`, `created_at`, `updated_at`) VALUES ('7', 'Bottled Drinks', 'bottled-drinks', 'Minuman kemasan siap minum', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+
+DROP TABLE IF EXISTS `expenses`;
+CREATE TABLE `expenses` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `expense_number` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `category` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `amount` decimal(12,2) NOT NULL,
+  `expense_date` date NOT NULL,
+  `payment_source` enum('cash_drawer','bank') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'cash_drawer',
+  `shift_id` int DEFAULT NULL,
+  `user_id` int NOT NULL,
+  `notes` text COLLATE utf8mb4_unicode_ci,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `expense_number` (`expense_number`),
+  KEY `idx_exp_date` (`expense_date`),
+  KEY `idx_exp_category` (`category`),
+  KEY `idx_exp_shift` (`shift_id`),
+  KEY `fk_exp_user` (`user_id`),
+  CONSTRAINT `fk_exp_shift` FOREIGN KEY (`shift_id`) REFERENCES `cash_shifts` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_exp_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `expenses` (`id`, `expense_number`, `category`, `amount`, `expense_date`, `payment_source`, `shift_id`, `user_id`, `notes`, `created_at`) VALUES ('1', 'EXP-TEST-1797601098', 'Listrik & Air', '75000.00', '2026-12-18', 'bank', NULL, '1', 'Test Biaya', '2026-12-18 20:38:18');
+
+DROP TABLE IF EXISTS `ingredients`;
+CREATE TABLE `ingredients` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `code` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `category` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `unit` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `min_stock` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `stock_balance` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `unit_cost` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `is_active` tinyint(1) NOT NULL DEFAULT '1',
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `code` (`code`),
+  KEY `idx_ingr_active` (`is_active`)
+) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `ingredients` (`id`, `code`, `name`, `category`, `unit`, `min_stock`, `stock_balance`, `unit_cost`, `is_active`, `created_at`, `updated_at`) VALUES ('1', 'ING-001', 'Biji Kopi House Blend (Arabica 70% Robusta 30%)', 'Biji Kopi', 'gram', '1000.00', '8000.00', '250.00', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `ingredients` (`id`, `code`, `name`, `category`, `unit`, `min_stock`, `stock_balance`, `unit_cost`, `is_active`, `created_at`, `updated_at`) VALUES ('2', 'ING-002', 'Fresh Milk Pasteurisasi', 'Dairy', 'ml', '3000.00', '15000.00', '22.00', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `ingredients` (`id`, `code`, `name`, `category`, `unit`, `min_stock`, `stock_balance`, `unit_cost`, `is_active`, `created_at`, `updated_at`) VALUES ('3', 'ING-003', 'Gula Aren Cair Murni', 'Pemanis', 'ml', '1000.00', '4000.00', '35.00', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `ingredients` (`id`, `code`, `name`, `category`, `unit`, `min_stock`, `stock_balance`, `unit_cost`, `is_active`, `created_at`, `updated_at`) VALUES ('4', 'ING-004', 'Sirup Karamel Gourmet', 'Sirup', 'ml', '500.00', '1500.00', '120.00', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `ingredients` (`id`, `code`, `name`, `category`, `unit`, `min_stock`, `stock_balance`, `unit_cost`, `is_active`, `created_at`, `updated_at`) VALUES ('5', 'ING-005', 'Matcha Powder Pure Uji', 'Powder', 'gram', '300.00', '1500.00', '350.00', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `ingredients` (`id`, `code`, `name`, `category`, `unit`, `min_stock`, `stock_balance`, `unit_cost`, `is_active`, `created_at`, `updated_at`) VALUES ('6', 'ING-006', 'Dark Chocolate Powder 70%', 'Powder', 'gram', '500.00', '2500.00', '200.00', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `ingredients` (`id`, `code`, `name`, `category`, `unit`, `min_stock`, `stock_balance`, `unit_cost`, `is_active`, `created_at`, `updated_at`) VALUES ('7', 'ING-007', 'Teh Hitam Premium', 'Teh', 'gram', '200.00', '1000.00', '100.00', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `ingredients` (`id`, `code`, `name`, `category`, `unit`, `min_stock`, `stock_balance`, `unit_cost`, `is_active`, `created_at`, `updated_at`) VALUES ('8', 'ING-008', 'Sirup Lemon Fresh', 'Sirup', 'ml', '500.00', '2000.00', '80.00', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `ingredients` (`id`, `code`, `name`, `category`, `unit`, `min_stock`, `stock_balance`, `unit_cost`, `is_active`, `created_at`, `updated_at`) VALUES ('9', 'ING-009', 'Cup Paper Hot 8oz', 'Packaging', 'pcs', '100.00', '300.00', '450.00', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `ingredients` (`id`, `code`, `name`, `category`, `unit`, `min_stock`, `stock_balance`, `unit_cost`, `is_active`, `created_at`, `updated_at`) VALUES ('10', 'ING-010', 'Cup Cold 12oz + Tutup Dome', 'Packaging', 'pcs', '150.00', '500.00', '650.00', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `ingredients` (`id`, `code`, `name`, `category`, `unit`, `min_stock`, `stock_balance`, `unit_cost`, `is_active`, `created_at`, `updated_at`) VALUES ('11', 'ING-011', 'Cup Cold 14oz + Tutup Flat', 'Packaging', 'pcs', '150.00', '500.00', '700.00', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `ingredients` (`id`, `code`, `name`, `category`, `unit`, `min_stock`, `stock_balance`, `unit_cost`, `is_active`, `created_at`, `updated_at`) VALUES ('12', 'ING-012', 'Sedotan Higienis Steril', 'Packaging', 'pcs', '200.00', '1000.00', '100.00', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `ingredients` (`id`, `code`, `name`, `category`, `unit`, `min_stock`, `stock_balance`, `unit_cost`, `is_active`, `created_at`, `updated_at`) VALUES ('13', 'ING-013', 'Es Batu Kristal Tube', 'Es', 'gram', '5000.00', '30000.00', '5.00', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `ingredients` (`id`, `code`, `name`, `category`, `unit`, `min_stock`, `stock_balance`, `unit_cost`, `is_active`, `created_at`, `updated_at`) VALUES ('14', 'TEST-ING-1797601098', 'Bahan Uji Test', 'Uji', 'gram', '50.00', '270.00', '50.00', '1', '2026-12-18 20:38:18', '2026-12-18 20:38:18');
+
+DROP TABLE IF EXISTS `payments`;
+CREATE TABLE `payments` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `sale_id` int NOT NULL,
+  `payment_method` enum('cash','qris') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `amount_paid` decimal(12,2) NOT NULL,
+  `change_due` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `reference_no` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `verified_by` int NOT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_pay_sale` (`sale_id`),
+  KEY `idx_pay_method` (`payment_method`),
+  KEY `fk_pay_user` (`verified_by`),
+  CONSTRAINT `fk_pay_sale` FOREIGN KEY (`sale_id`) REFERENCES `sales` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_pay_user` FOREIGN KEY (`verified_by`) REFERENCES `users` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `payments` (`id`, `sale_id`, `payment_method`, `amount_paid`, `change_due`, `reference_no`, `verified_by`, `created_at`) VALUES ('1', '1', 'cash', '30000.00', '0.00', NULL, '1', '2026-12-18 20:38:18');
+INSERT INTO `payments` (`id`, `sale_id`, `payment_method`, `amount_paid`, `change_due`, `reference_no`, `verified_by`, `created_at`) VALUES ('2', '2', 'cash', '30000.00', '0.00', NULL, '1', '2026-12-18 20:38:18');
+INSERT INTO `payments` (`id`, `sale_id`, `payment_method`, `amount_paid`, `change_due`, `reference_no`, `verified_by`, `created_at`) VALUES ('3', '3', 'cash', '50000.00', '30000.00', NULL, '1', '2026-12-18 20:38:18');
+INSERT INTO `payments` (`id`, `sale_id`, `payment_method`, `amount_paid`, `change_due`, `reference_no`, `verified_by`, `created_at`) VALUES ('4', '4', 'qris', '10000.00', '0.00', 'QRIS-REF-998877', '1', '2026-12-18 20:38:18');
+INSERT INTO `payments` (`id`, `sale_id`, `payment_method`, `amount_paid`, `change_due`, `reference_no`, `verified_by`, `created_at`) VALUES ('5', '5', 'cash', '50000.00', '35000.00', NULL, '1', '2026-12-18 20:38:18');
+INSERT INTO `payments` (`id`, `sale_id`, `payment_method`, `amount_paid`, `change_due`, `reference_no`, `verified_by`, `created_at`) VALUES ('6', '6', 'cash', '50000.00', '35000.00', NULL, '1', '2026-12-18 20:38:18');
+
+DROP TABLE IF EXISTS `product_variants`;
+CREATE TABLE `product_variants` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `product_id` int NOT NULL,
+  `variant_name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `sku_suffix` varchar(30) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `price` decimal(12,2) NOT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT '1',
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_variants_product` (`product_id`),
+  KEY `idx_variants_active` (`is_active`),
+  CONSTRAINT `fk_variants_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=20 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `product_variants` (`id`, `product_id`, `variant_name`, `sku_suffix`, `price`, `is_active`, `created_at`, `updated_at`) VALUES ('1', '1', 'Hot Single', 'HOT', '12000.00', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `product_variants` (`id`, `product_id`, `variant_name`, `sku_suffix`, `price`, `is_active`, `created_at`, `updated_at`) VALUES ('2', '1', 'Hot Double', 'DBL', '16000.00', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `product_variants` (`id`, `product_id`, `variant_name`, `sku_suffix`, `price`, `is_active`, `created_at`, `updated_at`) VALUES ('3', '2', 'Hot (8oz)', 'HOT', '15000.00', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `product_variants` (`id`, `product_id`, `variant_name`, `sku_suffix`, `price`, `is_active`, `created_at`, `updated_at`) VALUES ('4', '2', 'Iced (12oz)', 'ICE', '17000.00', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `product_variants` (`id`, `product_id`, `variant_name`, `sku_suffix`, `price`, `is_active`, `created_at`, `updated_at`) VALUES ('5', '3', 'Hot (8oz)', 'HOT', '18000.00', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `product_variants` (`id`, `product_id`, `variant_name`, `sku_suffix`, `price`, `is_active`, `created_at`, `updated_at`) VALUES ('6', '3', 'Iced (12oz)', 'ICE', '20000.00', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `product_variants` (`id`, `product_id`, `variant_name`, `sku_suffix`, `price`, `is_active`, `created_at`, `updated_at`) VALUES ('7', '4', 'Hot (8oz)', 'HOT', '18000.00', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `product_variants` (`id`, `product_id`, `variant_name`, `sku_suffix`, `price`, `is_active`, `created_at`, `updated_at`) VALUES ('8', '4', 'Iced (12oz)', 'ICE', '20000.00', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `product_variants` (`id`, `product_id`, `variant_name`, `sku_suffix`, `price`, `is_active`, `created_at`, `updated_at`) VALUES ('9', '5', 'Regular (12oz)', 'REG', '18000.00', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `product_variants` (`id`, `product_id`, `variant_name`, `sku_suffix`, `price`, `is_active`, `created_at`, `updated_at`) VALUES ('10', '5', 'Large (14oz)', 'LRG', '22000.00', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `product_variants` (`id`, `product_id`, `variant_name`, `sku_suffix`, `price`, `is_active`, `created_at`, `updated_at`) VALUES ('11', '6', 'Hot (8oz)', 'HOT', '22000.00', '1', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `product_variants` (`id`, `product_id`, `variant_name`, `sku_suffix`, `price`, `is_active`, `created_at`, `updated_at`) VALUES ('12', '6', 'Iced (12oz)', 'ICE', '24000.00', '1', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `product_variants` (`id`, `product_id`, `variant_name`, `sku_suffix`, `price`, `is_active`, `created_at`, `updated_at`) VALUES ('13', '7', 'Hot (8oz)', 'HOT', '20000.00', '1', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `product_variants` (`id`, `product_id`, `variant_name`, `sku_suffix`, `price`, `is_active`, `created_at`, `updated_at`) VALUES ('14', '7', 'Iced (12oz)', 'ICE', '22000.00', '1', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `product_variants` (`id`, `product_id`, `variant_name`, `sku_suffix`, `price`, `is_active`, `created_at`, `updated_at`) VALUES ('15', '8', 'Hot (8oz)', 'HOT', '19000.00', '1', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `product_variants` (`id`, `product_id`, `variant_name`, `sku_suffix`, `price`, `is_active`, `created_at`, `updated_at`) VALUES ('16', '8', 'Iced (12oz)', 'ICE', '21000.00', '1', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `product_variants` (`id`, `product_id`, `variant_name`, `sku_suffix`, `price`, `is_active`, `created_at`, `updated_at`) VALUES ('17', '9', 'Iced (14oz)', 'ICE', '14000.00', '1', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `product_variants` (`id`, `product_id`, `variant_name`, `sku_suffix`, `price`, `is_active`, `created_at`, `updated_at`) VALUES ('18', '10', 'Botol 600ml', 'BTL', '5000.00', '1', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `product_variants` (`id`, `product_id`, `variant_name`, `sku_suffix`, `price`, `is_active`, `created_at`, `updated_at`) VALUES ('19', '11', 'Reguler Uji', 'REG', '15000.00', '1', '2026-12-18 20:38:18', '2026-12-18 20:38:18');
+
+DROP TABLE IF EXISTS `products`;
+CREATE TABLE `products` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `category_id` int NOT NULL,
+  `sku` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `product_type` enum('recipe','packaged') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'recipe',
+  `description` text COLLATE utf8mb4_unicode_ci,
+  `image` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `base_price` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `packaged_stock` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `packaged_min_stock` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `packaged_unit_cost` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `is_available` tinyint(1) NOT NULL DEFAULT '1',
+  `is_active` tinyint(1) NOT NULL DEFAULT '1',
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `sku` (`sku`),
+  KEY `idx_prod_category` (`category_id`),
+  KEY `idx_prod_type` (`product_type`),
+  KEY `idx_prod_status` (`is_active`,`is_available`),
+  CONSTRAINT `fk_products_category` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `products` (`id`, `category_id`, `sku`, `name`, `product_type`, `description`, `image`, `base_price`, `packaged_stock`, `packaged_min_stock`, `packaged_unit_cost`, `is_available`, `is_active`, `created_at`, `updated_at`) VALUES ('1', '1', 'PRD-ESP', 'Espresso Single', 'recipe', 'Ekstraksi 18 gram kopi house blend murni 30ml', NULL, '12000.00', '0.00', '0.00', '0.00', '1', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `products` (`id`, `category_id`, `sku`, `name`, `product_type`, `description`, `image`, `base_price`, `packaged_stock`, `packaged_min_stock`, `packaged_unit_cost`, `is_available`, `is_active`, `created_at`, `updated_at`) VALUES ('2', '1', 'PRD-AME', 'Americano', 'recipe', 'Espresso dipadukan dengan air mineral murni', NULL, '15000.00', '0.00', '0.00', '0.00', '1', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `products` (`id`, `category_id`, `sku`, `name`, `product_type`, `description`, `image`, `base_price`, `packaged_stock`, `packaged_min_stock`, `packaged_unit_cost`, `is_available`, `is_active`, `created_at`, `updated_at`) VALUES ('3', '1', 'PRD-LAT', 'Cafe Latte', 'recipe', 'Espresso seimbang dengan steamed fresh milk creamy', NULL, '18000.00', '0.00', '0.00', '0.00', '1', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `products` (`id`, `category_id`, `sku`, `name`, `product_type`, `description`, `image`, `base_price`, `packaged_stock`, `packaged_min_stock`, `packaged_unit_cost`, `is_available`, `is_active`, `created_at`, `updated_at`) VALUES ('4', '1', 'PRD-CAP', 'Cappuccino', 'recipe', 'Espresso klasik dengan busa susu tebal dan taburan kakao', NULL, '18000.00', '0.00', '0.00', '0.00', '1', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `products` (`id`, `category_id`, `sku`, `name`, `product_type`, `description`, `image`, `base_price`, `packaged_stock`, `packaged_min_stock`, `packaged_unit_cost`, `is_available`, `is_active`, `created_at`, `updated_at`) VALUES ('5', '2', 'PRD-KPS', 'Es Kopi Susu Gula Aren', 'recipe', 'Menu andalan Street Coffee: espresso, fresh milk, gula aren asli', NULL, '18000.00', '0.00', '0.00', '0.00', '1', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `products` (`id`, `category_id`, `sku`, `name`, `product_type`, `description`, `image`, `base_price`, `packaged_stock`, `packaged_min_stock`, `packaged_unit_cost`, `is_available`, `is_active`, `created_at`, `updated_at`) VALUES ('6', '2', 'PRD-CRM', 'Caramel Latte', 'recipe', 'Espresso lembut dengan perpaduan sirup karamel gurih manis', NULL, '22000.00', '0.00', '0.00', '0.00', '1', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `products` (`id`, `category_id`, `sku`, `name`, `product_type`, `description`, `image`, `base_price`, `packaged_stock`, `packaged_min_stock`, `packaged_unit_cost`, `is_available`, `is_active`, `created_at`, `updated_at`) VALUES ('7', '4', 'PRD-MTC', 'Matcha Latte', 'recipe', 'Matcha murni Uji Jepang dipadukan dengan fresh milk', NULL, '20000.00', '0.00', '0.00', '0.00', '1', '1', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `products` (`id`, `category_id`, `sku`, `name`, `product_type`, `description`, `image`, `base_price`, `packaged_stock`, `packaged_min_stock`, `packaged_unit_cost`, `is_available`, `is_active`, `created_at`, `updated_at`) VALUES ('8', '4', 'PRD-CHO', 'Signature Chocolate', 'recipe', 'Cokelat hitam pekat 70% kaya antioksidan dan creamy', NULL, '19000.00', '0.00', '0.00', '0.00', '1', '1', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `products` (`id`, `category_id`, `sku`, `name`, `product_type`, `description`, `image`, `base_price`, `packaged_stock`, `packaged_min_stock`, `packaged_unit_cost`, `is_available`, `is_active`, `created_at`, `updated_at`) VALUES ('9', '5', 'PRD-LMT', 'Fresh Lemon Tea', 'recipe', 'Seduhan teh hitam beraroma dipadukan sari lemon segar', NULL, '14000.00', '0.00', '0.00', '0.00', '1', '1', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `products` (`id`, `category_id`, `sku`, `name`, `product_type`, `description`, `image`, `base_price`, `packaged_stock`, `packaged_min_stock`, `packaged_unit_cost`, `is_available`, `is_active`, `created_at`, `updated_at`) VALUES ('10', '7', 'PRD-MIN', 'Air Mineral 600ml', 'packaged', 'Air mineral pegunungan dalam kemasan botol higienis', NULL, '5000.00', '48.00', '10.00', '2500.00', '1', '1', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `products` (`id`, `category_id`, `sku`, `name`, `product_type`, `description`, `image`, `base_price`, `packaged_stock`, `packaged_min_stock`, `packaged_unit_cost`, `is_available`, `is_active`, `created_at`, `updated_at`) VALUES ('11', '1', 'TEST-PRD-1797601098', 'Kopi Uji Test Updated', 'recipe', NULL, NULL, '15000.00', '0.00', '0.00', '0.00', '1', '1', '2026-12-18 20:38:18', '2026-12-18 20:38:18');
+INSERT INTO `products` (`id`, `category_id`, `sku`, `name`, `product_type`, `description`, `image`, `base_price`, `packaged_stock`, `packaged_min_stock`, `packaged_unit_cost`, `is_available`, `is_active`, `created_at`, `updated_at`) VALUES ('12', '7', 'PKG-TEST-1797601098', 'Minuman Kaleng Test', 'packaged', NULL, NULL, '10000.00', '4.00', '2.00', '6000.00', '1', '1', '2026-12-18 20:38:18', '2026-12-18 20:38:18');
+
+DROP TABLE IF EXISTS `purchase_items`;
+CREATE TABLE `purchase_items` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `purchase_id` int NOT NULL,
+  `item_type` enum('ingredient','packaged') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ingredient',
+  `ingredient_id` int DEFAULT NULL,
+  `product_id` int DEFAULT NULL,
+  `quantity` decimal(12,3) NOT NULL,
+  `unit_price` decimal(12,2) NOT NULL,
+  `subtotal` decimal(12,2) NOT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_pi_purchase` (`purchase_id`),
+  KEY `idx_pi_ingredient` (`ingredient_id`),
+  KEY `idx_pi_product` (`product_id`),
+  CONSTRAINT `fk_pi_ingredient` FOREIGN KEY (`ingredient_id`) REFERENCES `ingredients` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `fk_pi_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `fk_pi_purchase` FOREIGN KEY (`purchase_id`) REFERENCES `purchases` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `purchase_items` (`id`, `purchase_id`, `item_type`, `ingredient_id`, `product_id`, `quantity`, `unit_price`, `subtotal`, `created_at`) VALUES ('1', '1', 'ingredient', '14', NULL, '100.000', '50.00', '5000.00', '2026-12-18 20:38:18');
+
+DROP TABLE IF EXISTS `purchases`;
+CREATE TABLE `purchases` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `purchase_number` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `supplier_id` int NOT NULL,
+  `purchase_date` date NOT NULL,
+  `status` enum('draft','received','cancelled') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'draft',
+  `total_amount` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `notes` text COLLATE utf8mb4_unicode_ci,
+  `received_date` datetime DEFAULT NULL,
+  `user_id` int NOT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `purchase_number` (`purchase_number`),
+  KEY `idx_purchases_date` (`purchase_date`),
+  KEY `idx_purchases_status` (`status`),
+  KEY `idx_purchases_supplier` (`supplier_id`),
+  KEY `fk_purchases_user` (`user_id`),
+  CONSTRAINT `fk_purchases_supplier` FOREIGN KEY (`supplier_id`) REFERENCES `suppliers` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `fk_purchases_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `purchases` (`id`, `purchase_number`, `supplier_id`, `purchase_date`, `status`, `total_amount`, `notes`, `received_date`, `user_id`, `created_at`, `updated_at`) VALUES ('1', 'PO-TEST-1797601098', '1', '2026-12-18', 'received', '5000.00', 'PO Test', '2026-12-18 20:38:18', '1', '2026-12-18 20:38:18', '2026-12-18 20:38:18');
+
+DROP TABLE IF EXISTS `recipes`;
+CREATE TABLE `recipes` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `variant_id` int NOT NULL,
+  `ingredient_id` int NOT NULL,
+  `quantity` decimal(12,3) NOT NULL,
+  `unit` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_recipe_variant_ingredient` (`variant_id`,`ingredient_id`),
+  KEY `idx_recipe_variant` (`variant_id`),
+  KEY `idx_recipe_ingredient` (`ingredient_id`),
+  CONSTRAINT `fk_recipes_ingredient` FOREIGN KEY (`ingredient_id`) REFERENCES `ingredients` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `fk_recipes_variant` FOREIGN KEY (`variant_id`) REFERENCES `product_variants` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=71 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('1', '1', '1', '18.000', 'gram', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('2', '1', '9', '1.000', 'pcs', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('3', '2', '1', '36.000', 'gram', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('4', '2', '9', '1.000', 'pcs', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('5', '3', '1', '18.000', 'gram', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('6', '3', '9', '1.000', 'pcs', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('7', '4', '1', '18.000', 'gram', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('8', '4', '10', '1.000', 'pcs', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('9', '4', '12', '1.000', 'pcs', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('10', '4', '13', '150.000', 'gram', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('11', '5', '1', '18.000', 'gram', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('12', '5', '2', '150.000', 'ml', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('13', '5', '9', '1.000', 'pcs', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('14', '6', '1', '18.000', 'gram', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('15', '6', '2', '150.000', 'ml', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('16', '6', '10', '1.000', 'pcs', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('17', '6', '12', '1.000', 'pcs', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('18', '6', '13', '100.000', 'gram', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('19', '7', '1', '18.000', 'gram', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('20', '7', '2', '120.000', 'ml', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('21', '7', '9', '1.000', 'pcs', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('22', '8', '1', '18.000', 'gram', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('23', '8', '2', '120.000', 'ml', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('24', '8', '10', '1.000', 'pcs', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('25', '8', '12', '1.000', 'pcs', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('26', '8', '13', '100.000', 'gram', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('27', '9', '1', '18.000', 'gram', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('28', '9', '2', '120.000', 'ml', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('29', '9', '3', '25.000', 'ml', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('30', '9', '10', '1.000', 'pcs', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('31', '9', '12', '1.000', 'pcs', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('32', '9', '13', '100.000', 'gram', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('33', '10', '1', '24.000', 'gram', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('34', '10', '2', '160.000', 'ml', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('35', '10', '3', '35.000', 'ml', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('36', '10', '11', '1.000', 'pcs', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('37', '10', '12', '1.000', 'pcs', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('38', '10', '13', '120.000', 'gram', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('39', '11', '1', '18.000', 'gram', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('40', '11', '2', '150.000', 'ml', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('41', '11', '4', '20.000', 'ml', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('42', '11', '9', '1.000', 'pcs', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('43', '12', '1', '18.000', 'gram', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('44', '12', '2', '150.000', 'ml', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('45', '12', '4', '20.000', 'ml', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('46', '12', '10', '1.000', 'pcs', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('47', '12', '12', '1.000', 'pcs', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('48', '12', '13', '100.000', 'gram', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('49', '13', '5', '20.000', 'gram', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('50', '13', '2', '150.000', 'ml', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('51', '13', '9', '1.000', 'pcs', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('52', '14', '5', '20.000', 'gram', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('53', '14', '2', '150.000', 'ml', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('54', '14', '10', '1.000', 'pcs', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('55', '14', '12', '1.000', 'pcs', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('56', '14', '13', '100.000', 'gram', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('57', '15', '6', '25.000', 'gram', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('58', '15', '2', '150.000', 'ml', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('59', '15', '9', '1.000', 'pcs', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('60', '16', '6', '25.000', 'gram', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('61', '16', '2', '150.000', 'ml', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('62', '16', '10', '1.000', 'pcs', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('63', '16', '12', '1.000', 'pcs', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('64', '16', '13', '100.000', 'gram', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('65', '17', '7', '5.000', 'gram', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('66', '17', '8', '25.000', 'ml', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('67', '17', '11', '1.000', 'pcs', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('68', '17', '12', '1.000', 'pcs', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('69', '17', '13', '120.000', 'gram', '2026-12-18 20:37:10', '2026-12-18 20:37:10');
+INSERT INTO `recipes` (`id`, `variant_id`, `ingredient_id`, `quantity`, `unit`, `created_at`, `updated_at`) VALUES ('70', '19', '14', '10.000', 'gram', '2026-12-18 20:38:18', '2026-12-18 20:38:18');
+
+DROP TABLE IF EXISTS `sale_corrections`;
+CREATE TABLE `sale_corrections` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `sale_id` int NOT NULL,
+  `reason` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `requested_by` int NOT NULL,
+  `approved_by` int NOT NULL,
+  `refund_amount` decimal(12,2) NOT NULL,
+  `status` enum('pending','approved','rejected') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'approved',
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_sc_sale` (`sale_id`),
+  KEY `fk_sc_requester` (`requested_by`),
+  KEY `fk_sc_approver` (`approved_by`),
+  CONSTRAINT `fk_sc_approver` FOREIGN KEY (`approved_by`) REFERENCES `users` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `fk_sc_requester` FOREIGN KEY (`requested_by`) REFERENCES `users` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `fk_sc_sale` FOREIGN KEY (`sale_id`) REFERENCES `sales` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `sale_corrections` (`id`, `sale_id`, `reason`, `requested_by`, `approved_by`, `refund_amount`, `status`, `created_at`) VALUES ('1', '6', 'Salah pesan varian', '1', '1', '15000.00', 'approved', '2026-12-18 20:38:18');
+
+DROP TABLE IF EXISTS `sale_item_options`;
+CREATE TABLE `sale_item_options` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `sale_item_id` int NOT NULL,
+  `option_name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `extra_price` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `extra_cost_hpp` decimal(12,2) NOT NULL DEFAULT '0.00',
+  PRIMARY KEY (`id`),
+  KEY `idx_sio_item` (`sale_item_id`),
+  CONSTRAINT `fk_sio_item` FOREIGN KEY (`sale_item_id`) REFERENCES `sale_items` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `sale_items`;
+CREATE TABLE `sale_items` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `sale_id` int NOT NULL,
+  `product_id` int NOT NULL,
+  `variant_id` int DEFAULT NULL,
+  `product_name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `variant_name` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `quantity` int NOT NULL,
+  `unit_price` decimal(12,2) NOT NULL,
+  `subtotal` decimal(12,2) NOT NULL,
+  `unit_cost_hpp` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `total_cost_hpp` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `notes` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_si_sale` (`sale_id`),
+  KEY `idx_si_product` (`product_id`),
+  KEY `idx_si_variant` (`variant_id`),
+  CONSTRAINT `fk_si_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `fk_si_sale` FOREIGN KEY (`sale_id`) REFERENCES `sales` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_si_variant` FOREIGN KEY (`variant_id`) REFERENCES `product_variants` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `sale_items` (`id`, `sale_id`, `product_id`, `variant_id`, `product_name`, `variant_name`, `quantity`, `unit_price`, `subtotal`, `unit_cost_hpp`, `total_cost_hpp`, `notes`, `created_at`) VALUES ('1', '1', '11', '19', 'Kopi Uji Test Updated', 'Reguler Uji', '2', '15000.00', '30000.00', '500.00', '1000.00', NULL, '2026-12-18 20:38:18');
+INSERT INTO `sale_items` (`id`, `sale_id`, `product_id`, `variant_id`, `product_name`, `variant_name`, `quantity`, `unit_price`, `subtotal`, `unit_cost_hpp`, `total_cost_hpp`, `notes`, `created_at`) VALUES ('2', '2', '12', NULL, 'Minuman Kaleng Test', NULL, '3', '10000.00', '30000.00', '6000.00', '18000.00', NULL, '2026-12-18 20:38:18');
+INSERT INTO `sale_items` (`id`, `sale_id`, `product_id`, `variant_id`, `product_name`, `variant_name`, `quantity`, `unit_price`, `subtotal`, `unit_cost_hpp`, `total_cost_hpp`, `notes`, `created_at`) VALUES ('3', '3', '12', NULL, 'Minuman Kaleng Test', NULL, '2', '10000.00', '20000.00', '6000.00', '12000.00', NULL, '2026-12-18 20:38:18');
+INSERT INTO `sale_items` (`id`, `sale_id`, `product_id`, `variant_id`, `product_name`, `variant_name`, `quantity`, `unit_price`, `subtotal`, `unit_cost_hpp`, `total_cost_hpp`, `notes`, `created_at`) VALUES ('4', '4', '12', NULL, 'Minuman Kaleng Test', NULL, '1', '10000.00', '10000.00', '6000.00', '6000.00', NULL, '2026-12-18 20:38:18');
+INSERT INTO `sale_items` (`id`, `sale_id`, `product_id`, `variant_id`, `product_name`, `variant_name`, `quantity`, `unit_price`, `subtotal`, `unit_cost_hpp`, `total_cost_hpp`, `notes`, `created_at`) VALUES ('5', '5', '11', '19', 'Kopi Uji Test Updated', 'Reguler Uji', '1', '15000.00', '15000.00', '500.00', '500.00', NULL, '2026-12-18 20:38:18');
+INSERT INTO `sale_items` (`id`, `sale_id`, `product_id`, `variant_id`, `product_name`, `variant_name`, `quantity`, `unit_price`, `subtotal`, `unit_cost_hpp`, `total_cost_hpp`, `notes`, `created_at`) VALUES ('6', '6', '11', '19', 'Kopi Uji Test Updated', 'Reguler Uji', '1', '15000.00', '15000.00', '500.00', '500.00', NULL, '2026-12-18 20:38:18');
+
+DROP TABLE IF EXISTS `sales`;
+CREATE TABLE `sales` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `sale_number` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `shift_id` int NOT NULL,
+  `user_id` int NOT NULL,
+  `customer_name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Pelanggan Umum',
+  `subtotal` decimal(12,2) NOT NULL,
+  `discount_amount` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `discount_percent` decimal(5,2) NOT NULL DEFAULT '0.00',
+  `total_amount` decimal(12,2) NOT NULL,
+  `total_cost_hpp` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `payment_method` enum('cash','qris') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `payment_status` enum('paid','refunded','cancelled') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'paid',
+  `notes` text COLLATE utf8mb4_unicode_ci,
+  `idempotency_key` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `sale_number` (`sale_number`),
+  UNIQUE KEY `idempotency_key` (`idempotency_key`),
+  KEY `idx_sales_shift` (`shift_id`),
+  KEY `idx_sales_user` (`user_id`),
+  KEY `idx_sales_created` (`created_at`),
+  KEY `idx_sales_status` (`payment_status`),
+  KEY `idx_sales_method` (`payment_method`),
+  CONSTRAINT `fk_sales_shift` FOREIGN KEY (`shift_id`) REFERENCES `cash_shifts` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `fk_sales_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `sales` (`id`, `sale_number`, `shift_id`, `user_id`, `customer_name`, `subtotal`, `discount_amount`, `discount_percent`, `total_amount`, `total_cost_hpp`, `payment_method`, `payment_status`, `notes`, `idempotency_key`, `created_at`) VALUES ('1', 'TRX-20261218-0001', '1', '1', 'Pelanggan Test', '30000.00', '0.00', '0.00', '30000.00', '1000.00', 'cash', 'paid', NULL, 'idemp_test_sale_1797601098', '2026-12-18 20:38:18');
+INSERT INTO `sales` (`id`, `sale_number`, `shift_id`, `user_id`, `customer_name`, `subtotal`, `discount_amount`, `discount_percent`, `total_amount`, `total_cost_hpp`, `payment_method`, `payment_status`, `notes`, `idempotency_key`, `created_at`) VALUES ('2', 'TRX-20261218-0002', '1', '1', 'Pelanggan Packaged', '30000.00', '0.00', '0.00', '30000.00', '18000.00', 'cash', 'paid', NULL, 'idemp_pkg_sale_1797601098', '2026-12-18 20:38:18');
+INSERT INTO `sales` (`id`, `sale_number`, `shift_id`, `user_id`, `customer_name`, `subtotal`, `discount_amount`, `discount_percent`, `total_amount`, `total_cost_hpp`, `payment_method`, `payment_status`, `notes`, `idempotency_key`, `created_at`) VALUES ('3', 'TRX-20261218-0003', '1', '1', 'Uang Besar', '20000.00', '0.00', '0.00', '20000.00', '12000.00', 'cash', 'paid', NULL, 'idemp_change_1797601098', '2026-12-18 20:38:18');
+INSERT INTO `sales` (`id`, `sale_number`, `shift_id`, `user_id`, `customer_name`, `subtotal`, `discount_amount`, `discount_percent`, `total_amount`, `total_cost_hpp`, `payment_method`, `payment_status`, `notes`, `idempotency_key`, `created_at`) VALUES ('4', 'TRX-20261218-0004', '1', '1', 'Pelanggan QRIS', '10000.00', '0.00', '0.00', '10000.00', '6000.00', 'qris', 'paid', NULL, 'idemp_qris_1797601098', '2026-12-18 20:38:18');
+INSERT INTO `sales` (`id`, `sale_number`, `shift_id`, `user_id`, `customer_name`, `subtotal`, `discount_amount`, `discount_percent`, `total_amount`, `total_cost_hpp`, `payment_method`, `payment_status`, `notes`, `idempotency_key`, `created_at`) VALUES ('5', 'TRX-20261218-0005', '1', '1', 'Double Clicker', '15000.00', '0.00', '0.00', '15000.00', '500.00', 'cash', 'paid', NULL, 'idemp_exact_key_test_1797601098.8764', '2026-12-18 20:38:18');
+INSERT INTO `sales` (`id`, `sale_number`, `shift_id`, `user_id`, `customer_name`, `subtotal`, `discount_amount`, `discount_percent`, `total_amount`, `total_cost_hpp`, `payment_method`, `payment_status`, `notes`, `idempotency_key`, `created_at`) VALUES ('6', 'TRX-20261218-0006', '1', '1', 'Pelanggan Void', '15000.00', '0.00', '0.00', '15000.00', '500.00', 'cash', 'cancelled', NULL, 'idemp_void_test_1797601098.896', '2026-12-18 20:38:18');
+
+DROP TABLE IF EXISTS `settings`;
+CREATE TABLE `settings` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `setting_key` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `setting_value` text COLLATE utf8mb4_unicode_ci,
+  `description` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `setting_key` (`setting_key`)
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `settings` (`id`, `setting_key`, `setting_value`, `description`, `updated_at`) VALUES ('1', 'store_name', 'Street Coffee', 'Nama Kedai Kopi', '2026-12-18 20:37:09');
+INSERT INTO `settings` (`id`, `setting_key`, `setting_value`, `description`, `updated_at`) VALUES ('2', 'store_tagline', 'Artisanal Coffee On The Go', 'Slogan Usaha', '2026-12-18 20:37:09');
+INSERT INTO `settings` (`id`, `setting_key`, `setting_value`, `description`, `updated_at`) VALUES ('3', 'store_address', 'Jl. Malioboro No. 45, Yogyakarta', 'Alamat Gerai', '2026-12-18 20:37:09');
+INSERT INTO `settings` (`id`, `setting_key`, `setting_value`, `description`, `updated_at`) VALUES ('4', 'store_phone', '0812-3456-7890', 'Nomor Kontak Toko', '2026-12-18 20:37:09');
+INSERT INTO `settings` (`id`, `setting_key`, `setting_value`, `description`, `updated_at`) VALUES ('5', 'receipt_footer', 'Terima kasih atas kunjungan Anda! Ikuti Instagram kami @streetcoffee.id', 'Pesan Penutup Struk', '2026-12-18 20:37:09');
+INSERT INTO `settings` (`id`, `setting_key`, `setting_value`, `description`, `updated_at`) VALUES ('6', 'qris_account_name', 'STREET COFFEE KASIR 01', 'Nama Merchant QRIS', '2026-12-18 20:37:09');
+INSERT INTO `settings` (`id`, `setting_key`, `setting_value`, `description`, `updated_at`) VALUES ('7', 'qris_nmid', 'ID1020030040050', 'NMID QRIS', '2026-12-18 20:37:09');
+INSERT INTO `settings` (`id`, `setting_key`, `setting_value`, `description`, `updated_at`) VALUES ('8', 'default_tax_percent', '0', 'Pajak PB1 / PPN (%)', '2026-12-18 20:37:09');
+INSERT INTO `settings` (`id`, `setting_key`, `setting_value`, `description`, `updated_at`) VALUES ('9', 'paper_size', '58mm', 'Ukuran Kertas Printer Kasir (58mm / 80mm)', '2026-12-18 20:37:09');
+
+DROP TABLE IF EXISTS `stock_movements`;
+CREATE TABLE `stock_movements` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `item_type` enum('ingredient','packaged') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ingredient',
+  `ingredient_id` int DEFAULT NULL,
+  `product_id` int DEFAULT NULL,
+  `movement_type` enum('initial','purchase','sale','adjustment','waste','void_return') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `reference_type` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `reference_id` int DEFAULT NULL,
+  `quantity` decimal(12,3) NOT NULL,
+  `before_stock` decimal(12,3) NOT NULL,
+  `after_stock` decimal(12,3) NOT NULL,
+  `user_id` int NOT NULL,
+  `notes` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_sm_created` (`created_at`),
+  KEY `idx_sm_ingr` (`ingredient_id`),
+  KEY `idx_sm_prod` (`product_id`),
+  KEY `idx_sm_type` (`movement_type`),
+  KEY `fk_sm_user` (`user_id`),
+  CONSTRAINT `fk_sm_ingredient` FOREIGN KEY (`ingredient_id`) REFERENCES `ingredients` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `fk_sm_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `fk_sm_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB AUTO_INCREMENT=23 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `stock_movements` (`id`, `item_type`, `ingredient_id`, `product_id`, `movement_type`, `reference_type`, `reference_id`, `quantity`, `before_stock`, `after_stock`, `user_id`, `notes`, `created_at`) VALUES ('1', 'ingredient', '1', NULL, 'initial', 'manual', NULL, '8000.000', '0.000', '8000.000', '1', 'Stok Awal Setup Toko', '2026-12-18 20:37:09');
+INSERT INTO `stock_movements` (`id`, `item_type`, `ingredient_id`, `product_id`, `movement_type`, `reference_type`, `reference_id`, `quantity`, `before_stock`, `after_stock`, `user_id`, `notes`, `created_at`) VALUES ('2', 'ingredient', '2', NULL, 'initial', 'manual', NULL, '15000.000', '0.000', '15000.000', '1', 'Stok Awal Setup Toko', '2026-12-18 20:37:09');
+INSERT INTO `stock_movements` (`id`, `item_type`, `ingredient_id`, `product_id`, `movement_type`, `reference_type`, `reference_id`, `quantity`, `before_stock`, `after_stock`, `user_id`, `notes`, `created_at`) VALUES ('3', 'ingredient', '3', NULL, 'initial', 'manual', NULL, '4000.000', '0.000', '4000.000', '1', 'Stok Awal Setup Toko', '2026-12-18 20:37:09');
+INSERT INTO `stock_movements` (`id`, `item_type`, `ingredient_id`, `product_id`, `movement_type`, `reference_type`, `reference_id`, `quantity`, `before_stock`, `after_stock`, `user_id`, `notes`, `created_at`) VALUES ('4', 'ingredient', '4', NULL, 'initial', 'manual', NULL, '1500.000', '0.000', '1500.000', '1', 'Stok Awal Setup Toko', '2026-12-18 20:37:09');
+INSERT INTO `stock_movements` (`id`, `item_type`, `ingredient_id`, `product_id`, `movement_type`, `reference_type`, `reference_id`, `quantity`, `before_stock`, `after_stock`, `user_id`, `notes`, `created_at`) VALUES ('5', 'ingredient', '5', NULL, 'initial', 'manual', NULL, '1500.000', '0.000', '1500.000', '1', 'Stok Awal Setup Toko', '2026-12-18 20:37:09');
+INSERT INTO `stock_movements` (`id`, `item_type`, `ingredient_id`, `product_id`, `movement_type`, `reference_type`, `reference_id`, `quantity`, `before_stock`, `after_stock`, `user_id`, `notes`, `created_at`) VALUES ('6', 'ingredient', '6', NULL, 'initial', 'manual', NULL, '2500.000', '0.000', '2500.000', '1', 'Stok Awal Setup Toko', '2026-12-18 20:37:09');
+INSERT INTO `stock_movements` (`id`, `item_type`, `ingredient_id`, `product_id`, `movement_type`, `reference_type`, `reference_id`, `quantity`, `before_stock`, `after_stock`, `user_id`, `notes`, `created_at`) VALUES ('7', 'ingredient', '7', NULL, 'initial', 'manual', NULL, '1000.000', '0.000', '1000.000', '1', 'Stok Awal Setup Toko', '2026-12-18 20:37:09');
+INSERT INTO `stock_movements` (`id`, `item_type`, `ingredient_id`, `product_id`, `movement_type`, `reference_type`, `reference_id`, `quantity`, `before_stock`, `after_stock`, `user_id`, `notes`, `created_at`) VALUES ('8', 'ingredient', '8', NULL, 'initial', 'manual', NULL, '2000.000', '0.000', '2000.000', '1', 'Stok Awal Setup Toko', '2026-12-18 20:37:09');
+INSERT INTO `stock_movements` (`id`, `item_type`, `ingredient_id`, `product_id`, `movement_type`, `reference_type`, `reference_id`, `quantity`, `before_stock`, `after_stock`, `user_id`, `notes`, `created_at`) VALUES ('9', 'ingredient', '9', NULL, 'initial', 'manual', NULL, '300.000', '0.000', '300.000', '1', 'Stok Awal Setup Toko', '2026-12-18 20:37:09');
+INSERT INTO `stock_movements` (`id`, `item_type`, `ingredient_id`, `product_id`, `movement_type`, `reference_type`, `reference_id`, `quantity`, `before_stock`, `after_stock`, `user_id`, `notes`, `created_at`) VALUES ('10', 'ingredient', '10', NULL, 'initial', 'manual', NULL, '500.000', '0.000', '500.000', '1', 'Stok Awal Setup Toko', '2026-12-18 20:37:09');
+INSERT INTO `stock_movements` (`id`, `item_type`, `ingredient_id`, `product_id`, `movement_type`, `reference_type`, `reference_id`, `quantity`, `before_stock`, `after_stock`, `user_id`, `notes`, `created_at`) VALUES ('11', 'ingredient', '11', NULL, 'initial', 'manual', NULL, '500.000', '0.000', '500.000', '1', 'Stok Awal Setup Toko', '2026-12-18 20:37:09');
+INSERT INTO `stock_movements` (`id`, `item_type`, `ingredient_id`, `product_id`, `movement_type`, `reference_type`, `reference_id`, `quantity`, `before_stock`, `after_stock`, `user_id`, `notes`, `created_at`) VALUES ('12', 'ingredient', '12', NULL, 'initial', 'manual', NULL, '1000.000', '0.000', '1000.000', '1', 'Stok Awal Setup Toko', '2026-12-18 20:37:09');
+INSERT INTO `stock_movements` (`id`, `item_type`, `ingredient_id`, `product_id`, `movement_type`, `reference_type`, `reference_id`, `quantity`, `before_stock`, `after_stock`, `user_id`, `notes`, `created_at`) VALUES ('13', 'ingredient', '13', NULL, 'initial', 'manual', NULL, '30000.000', '0.000', '30000.000', '1', 'Stok Awal Setup Toko', '2026-12-18 20:37:09');
+INSERT INTO `stock_movements` (`id`, `item_type`, `ingredient_id`, `product_id`, `movement_type`, `reference_type`, `reference_id`, `quantity`, `before_stock`, `after_stock`, `user_id`, `notes`, `created_at`) VALUES ('14', 'packaged', NULL, '10', 'initial', 'manual', NULL, '48.000', '0.000', '48.000', '1', 'Stok Awal Setup Toko', '2026-12-18 20:37:10');
+INSERT INTO `stock_movements` (`id`, `item_type`, `ingredient_id`, `product_id`, `movement_type`, `reference_type`, `reference_id`, `quantity`, `before_stock`, `after_stock`, `user_id`, `notes`, `created_at`) VALUES ('15', 'ingredient', '14', NULL, 'purchase', 'purchase', '1', '100.000', '200.000', '300.000', '1', 'Penerimaan Pembelian PO-TEST-1797601098', '2026-12-18 20:38:18');
+INSERT INTO `stock_movements` (`id`, `item_type`, `ingredient_id`, `product_id`, `movement_type`, `reference_type`, `reference_id`, `quantity`, `before_stock`, `after_stock`, `user_id`, `notes`, `created_at`) VALUES ('16', 'ingredient', '14', NULL, 'sale', 'sale', '1', '-20.000', '300.000', '280.000', '1', 'Penjualan TRX-20261218-0001', '2026-12-18 20:38:18');
+INSERT INTO `stock_movements` (`id`, `item_type`, `ingredient_id`, `product_id`, `movement_type`, `reference_type`, `reference_id`, `quantity`, `before_stock`, `after_stock`, `user_id`, `notes`, `created_at`) VALUES ('17', 'packaged', NULL, '12', 'sale', 'sale', '2', '-3.000', '10.000', '7.000', '1', 'Penjualan TRX-20261218-0002', '2026-12-18 20:38:18');
+INSERT INTO `stock_movements` (`id`, `item_type`, `ingredient_id`, `product_id`, `movement_type`, `reference_type`, `reference_id`, `quantity`, `before_stock`, `after_stock`, `user_id`, `notes`, `created_at`) VALUES ('18', 'packaged', NULL, '12', 'sale', 'sale', '3', '-2.000', '7.000', '5.000', '1', 'Penjualan TRX-20261218-0003', '2026-12-18 20:38:18');
+INSERT INTO `stock_movements` (`id`, `item_type`, `ingredient_id`, `product_id`, `movement_type`, `reference_type`, `reference_id`, `quantity`, `before_stock`, `after_stock`, `user_id`, `notes`, `created_at`) VALUES ('19', 'packaged', NULL, '12', 'sale', 'sale', '4', '-1.000', '5.000', '4.000', '1', 'Penjualan TRX-20261218-0004', '2026-12-18 20:38:18');
+INSERT INTO `stock_movements` (`id`, `item_type`, `ingredient_id`, `product_id`, `movement_type`, `reference_type`, `reference_id`, `quantity`, `before_stock`, `after_stock`, `user_id`, `notes`, `created_at`) VALUES ('20', 'ingredient', '14', NULL, 'sale', 'sale', '5', '-10.000', '280.000', '270.000', '1', 'Penjualan TRX-20261218-0005', '2026-12-18 20:38:18');
+INSERT INTO `stock_movements` (`id`, `item_type`, `ingredient_id`, `product_id`, `movement_type`, `reference_type`, `reference_id`, `quantity`, `before_stock`, `after_stock`, `user_id`, `notes`, `created_at`) VALUES ('21', 'ingredient', '14', NULL, 'sale', 'sale', '6', '-10.000', '270.000', '260.000', '1', 'Penjualan TRX-20261218-0006', '2026-12-18 20:38:18');
+INSERT INTO `stock_movements` (`id`, `item_type`, `ingredient_id`, `product_id`, `movement_type`, `reference_type`, `reference_id`, `quantity`, `before_stock`, `after_stock`, `user_id`, `notes`, `created_at`) VALUES ('22', 'ingredient', '14', NULL, 'void_return', 'void', '6', '10.000', '260.000', '270.000', '1', 'Pembatalan Transaksi TRX-20261218-0006', '2026-12-18 20:38:18');
+
+DROP TABLE IF EXISTS `suppliers`;
+CREATE TABLE `suppliers` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `code` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `contact_person` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `phone` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `email` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `address` text COLLATE utf8mb4_unicode_ci,
+  `is_active` tinyint(1) NOT NULL DEFAULT '1',
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `code` (`code`),
+  KEY `idx_sup_active` (`is_active`)
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `suppliers` (`id`, `code`, `name`, `contact_person`, `phone`, `email`, `address`, `is_active`, `created_at`, `updated_at`) VALUES ('1', 'SUP-001', 'Koperasi Tani Kopi Java', 'Pak Slamet', '0813-1122-3344', 'sales@kopicantik.co.id', 'Wonosobo, Jawa Tengah', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `suppliers` (`id`, `code`, `name`, `contact_person`, `phone`, `email`, `address`, `is_active`, `created_at`, `updated_at`) VALUES ('2', 'SUP-002', 'PT Susu Segar Nusantara', 'Ibu Diana', '0815-5566-7788', 'order@sususegar.id', 'Boyolali, Jawa Tengah', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `suppliers` (`id`, `code`, `name`, `contact_person`, `phone`, `email`, `address`, `is_active`, `created_at`, `updated_at`) VALUES ('3', 'SUP-003', 'CV Kemasan Ramah Nusantara', 'Hendra Wijaya', '0819-9988-7766', 'cs@kemasankopi.com', 'Sleman, D.I. Yogyakarta', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+
+DROP TABLE IF EXISTS `users`;
+CREATE TABLE `users` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `username` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `password` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `role` enum('owner','kasir') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'kasir',
+  `is_active` tinyint(1) NOT NULL DEFAULT '1',
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `username` (`username`),
+  KEY `idx_users_role` (`role`),
+  KEY `idx_users_active` (`is_active`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `users` (`id`, `username`, `password`, `name`, `role`, `is_active`, `created_at`, `updated_at`) VALUES ('1', 'owner', '$2y$10$JLKr.FXEwhGH7Hhd.MPx/ODGcQwJu5nWu72OqahEcjjMQM9o/g/4K', 'Budi Santoso (Owner)', 'owner', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+INSERT INTO `users` (`id`, `username`, `password`, `name`, `role`, `is_active`, `created_at`, `updated_at`) VALUES ('2', 'kasir', '$2y$10$0Lz0EvLgJXC1kq2fGbMtp.WWyYC3H6e.369pZXav6SZbJkkzGK5eG', 'Siti Rahma (Kasir 1)', 'kasir', '1', '2026-12-18 20:37:09', '2026-12-18 20:37:09');
+
+SET FOREIGN_KEY_CHECKS=1;
